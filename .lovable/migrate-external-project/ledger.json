@@ -1,0 +1,19 @@
+{
+  "source": "code archive: campusflow-portal-main.zip",
+  "capabilities": [
+    { "capability": "application code", "source": "TanStack Start React portal with Principal and Dean dashboards", "outcome": "migrate", "status": "verified", "next_action": "Source UI, routes, role module configuration, and tests are migrated and checked in preview." },
+    { "capability": "schema", "source": "No application schema or persistent data store detected; source explicitly requests frontend-only UI", "outcome": "none", "status": "verified", "next_action": "Do not add a database unless the user changes this requirement." },
+    { "capability": "records", "source": "Sample requests and dashboard rows are bundled in source code; no record export or source data store", "outcome": "migrate", "status": "verified", "next_action": "Demo fixtures are preserved in code; no existing institution records were available to import." },
+    { "capability": "auth identities", "source": "No sign-in provider, auth code, user export, or user identities detected", "outcome": "none", "status": "verified", "next_action": "Keep the source role picker as a demonstration, not production authentication." },
+    { "capability": "authorization", "source": "Role-specific UI views and SOP access-policy reference; no enforced identity or server-side access boundaries", "outcome": "preserve as demo UI", "status": "verified", "next_action": "The prototype clearly labels role views as demo-only; no production access control was present in the source." },
+    { "capability": "uploaded file bytes", "source": "No user-uploaded application files or storage integration detected", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "external providers", "source": "No third-party provider integrations detected", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "public endpoints", "source": "No application API endpoints detected; TanStack Start SSR entry is platform runtime", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "callbacks", "source": "No OAuth or external callbacks detected", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "webhooks", "source": "No webhooks detected", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "schedules", "source": "No scheduled jobs or recurring processes detected", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "secrets", "source": "No required environment variables or provider credentials detected", "outcome": "none", "status": "verified", "next_action": "None." },
+    { "capability": "cutover", "source": "Imported source archive; no connected production provider or live data store", "outcome": "preview in this Lovable project", "status": "verified", "next_action": "No production cutover was needed for this frontend-only archive." },
+    { "capability": "verification", "source": "Build diagnostics, Vitest, and browser preview checks", "outcome": "verify", "status": "verified", "next_action": "Build passed; 8 tests passed; browser checks covered landing, Dean dashboard/module/reference, recommendation, role switch, and Principal decision." }
+  ]
+}

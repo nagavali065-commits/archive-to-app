@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Keep this portal frontend-only: no sign-in, persistent database, server functions, or production integrations unless the owner explicitly requests them. Why: the imported product scope is a frontend SOP prototype with in-memory demo state.
+- Keep role dashboards data-driven in `src/lib/portal/*.ts` and render their module blocks through shared components in `src/components/portal/`. Why: the imported SOP defines a menu hierarchy intended to stay consistent across roles.
+- Route cross-role request decisions through `applyDecision` in `src/lib/portal/workflow.ts` and cover transitions with `src/test/workflow.test.ts`. Why: this is the shared source of workflow rules and its tested behavior.
