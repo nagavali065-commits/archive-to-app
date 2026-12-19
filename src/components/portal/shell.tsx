@@ -1,6 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, BookMarked, ChevronsUpDown, GraduationCap, LayoutDashboard, LogOut, Menu, Repeat } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import {
+  Bell,
+  BookMarked,
+  ChevronsUpDown,
+  GraduationCap,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  Repeat,
+  type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,15 +22,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { usePortal } from "@/hooks/use-portal";
 import { PORTAL_NAME, ROLES } from "@/lib/portal/roles";
 import type { RoleConfig } from "@/lib/portal/types";
+import type { Role } from "@/lib/portal/workflow";
 import { cn } from "@/lib/utils";
 
-const navItem =
-  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
-const navActive = { className: "bg-accent text-foreground shadow-[inset_3px_0_0_0_var(--primary)]" };
+const ROLE_ICONS: Record<Role, LucideIcon> = { principal: Landmark, dean: GraduationCap };
+const ROLE_TILE: Record<Role, string> = {
+  principal: "bg-role-principal",
+  dean: "bg-role-dean",
+};
+const tabClass =
+  "flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+const activeTab = { className: "bg-accent text-foreground shadow-[inset_0_-2px_0_0_var(--primary)]" };
 
 export function Brand() {
   return (
@@ -36,40 +51,66 @@ export function Brand() {
   );
 }
 
-function Nav({ role, onNavigate }: { role: RoleConfig; onNavigate?: () => void }) {
+function RoleSwitcher() {
+  return (
+    <nav className="flex items-center gap-2" aria-label="Choose dashboard role">
+      {Object.values(ROLES).map((option) => {
+        const Icon = ROLE_ICONS[option.id];
+        return (
+          <Link
+            key={option.id}
+            to="/portal/$role"
+            params={{ role: option.id }}
+            aria-label={`${option.title} dashboard`}
+            className="group flex items-center gap-2 rounded-xl px-2 py-1.5 transition-colors hover:bg-accent sm:px-3"
+            activeProps={{ className: "bg-accent ring-1 ring-glass-border" }}
+          >
+            <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl text-primary-foreground shadow-sm", ROLE_TILE[option.id])}>
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="hidden text-left sm:block">
+              <span className="block text-sm font-semibold leading-tight">{option.title}</span>
+              <span className="block text-xs text-muted-foreground">{option.designation}</span>
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function Nav({ role }: { role: RoleConfig }) {
   const { requests } = usePortal();
   const waiting = requests.filter((r) => r.stage === role.id).length;
-  const click = onNavigate ? { onClick: onNavigate } : {};
   return (
-    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label={`${role.title} menu`}>
-      <Link to="/portal/$role" params={{ role: role.id }} activeOptions={{ exact: true }} activeProps={navActive} className={navItem} {...click}>
+    <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label={`${role.title} sections`}>
+      <Link
+        to="/portal/$role"
+        params={{ role: role.id }}
+        activeOptions={{ exact: true }}
+        activeProps={activeTab}
+        className={tabClass}
+      >
         <LayoutDashboard className="size-4 shrink-0" aria-hidden />
-        <span className="flex-1">Overview</span>
+        <span>Overview</span>
         {waiting ? (
           <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{waiting}</span>
         ) : null}
       </Link>
-      <p className="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
-        {role.title} dashboard
-      </p>
       {role.modules.map((m) => (
         <Link
           key={m.id}
           to="/portal/$role/$module"
           params={{ role: role.id, module: m.id }}
           activeOptions={{ includeSearch: false }}
-          activeProps={navActive}
-          className={navItem}
-          {...click}
+          activeProps={activeTab}
+          className={tabClass}
         >
           <m.icon className="size-4 shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{m.title}</span>
+          <span className="truncate">{m.title}</span>
         </Link>
       ))}
-      <p className="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
-        Reference
-      </p>
-      <Link to="/portal/$role/guide" params={{ role: role.id }} activeProps={navActive} className={navItem} {...click}>
+      <Link to="/portal/$role/guide" params={{ role: role.id }} activeProps={activeTab} className={tabClass}>
         <BookMarked className="size-4 shrink-0" aria-hidden />
         Workflows &amp; access
       </Link>
@@ -149,42 +190,24 @@ function UserMenu({ role }: { role: RoleConfig }) {
 }
 
 export function PortalShell({ role, children }: { role: RoleConfig; children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="mx-auto min-h-screen max-w-[1600px] gap-4 p-3 lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:p-4">
-      <aside className="glass sticky top-4 hidden h-[calc(100vh-2rem)] flex-col gap-5 rounded-3xl p-4 lg:flex">
-        <Brand />
-        <Nav role={role} />
-      </aside>
-
-      <div className="min-w-0">
-        <header className="glass sticky top-3 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-3 py-2.5 lg:top-4 lg:px-5">
-          <div className="flex min-w-0 items-center gap-2">
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="shrink-0 rounded-xl lg:hidden" aria-label="Open menu">
-                  <Menu aria-hidden />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="glass-strong flex w-[18.5rem] flex-col gap-5 border-glass-border p-4">
-                <SheetTitle className="sr-only">{role.title} menu</SheetTitle>
-                <SheetDescription className="sr-only">Navigate the {role.title} dashboard</SheetDescription>
-                <Brand />
-                <Nav role={role} onNavigate={() => setMenuOpen(false)} />
-              </SheetContent>
-            </Sheet>
-            <div className="min-w-0">
-              <p className="truncate font-display text-base font-semibold">{role.title} Dashboard</p>
-              <p className="hidden truncate text-xs text-muted-foreground md:block">{role.scope}</p>
-            </div>
-          </div>
+    <div className="mx-auto min-h-screen max-w-[1600px] px-3 py-3 lg:px-5 lg:py-4">
+      <div className="sticky top-3 z-30 space-y-3">
+        <header className="glass flex flex-wrap items-center justify-between gap-2 rounded-2xl p-2.5 sm:gap-4 sm:px-4 lg:px-5">
+          <Brand />
+          <RoleSwitcher />
           <div className="flex shrink-0 items-center gap-1.5">
             <Notifications role={role} />
             <UserMenu role={role} />
           </div>
         </header>
-        <main className="py-4 lg:py-5">{children}</main>
+
+        <div className="glass rounded-2xl p-1.5">
+          <Nav role={role} />
+        </div>
       </div>
+
+      <main className="py-4 lg:py-5">{children}</main>
     </div>
   );
 }
